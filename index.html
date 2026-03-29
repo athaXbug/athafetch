@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ATHABOT DOWNLOADER • TikTok • IG • YouTube</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, monospace;
+            min-height: 100vh;
+            color: #fff;
+            position: relative;
+        }
+
+        /* FALLBACK GRADIEN BERGERAK (kalo video error) */
+        .fallback-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            background: linear-gradient(125deg, #0a0f1f 0%, #0a1a2a 40%, #03050b 100%);
+            background-size: 200% 200%;
+            animation: gradientMove 12s ease infinite;
+        }
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* VIDEO BACKGROUND - JELAS, GA KESENSOR */
+        #bgVideo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -2;
+            object-fit: cover;
+            opacity: 0.85;
+            pointer-events: none;
+        }
+        
+        /* OVERLAY TIPIS BIAR TEKS TETAP JELAS TAPI WALLPAPER MASIH KELIHATAN */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .main-title {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #ffffff, #7ab3ff, #3a6ea5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            border-right: 3px solid #7ab3ff;
+            display: inline-block;
+            padding-right: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            animation: blinkCursor 0.8s step-end infinite;
+            text-shadow: 0 0 5px rgba(122,179,255,0.3);
+        }
+        @keyframes blinkCursor {
+            0%, 100% { border-color: #7ab3ff; }
+            50% { border-color: transparent; }
+        }
+        .sub-title {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #ffffff;
+            margin-top: 1rem;
+            border-top: 1px solid rgba(122,179,255,0.5);
+            display: inline-block;
+            padding-top: 0.6rem;
+            text-shadow: 0 0 3px rgba(0,0,0,0.5);
+        }
+
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.8rem;
+            margin: 2rem 0;
+        }
+
+        .platform-card {
+            background: rgba(12, 20, 28, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            border: 1px solid rgba(90, 160, 255, 0.5);
+            padding: 1.5rem;
+            transition: all 0.25s ease;
+        }
+        .platform-card:hover {
+            border-color: #7ab3ff;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.2rem;
+            border-bottom: 1px solid rgba(90,160,255,0.3);
+            padding-bottom: 0.8rem;
+        }
+        .card-header i {
+            font-size: 2rem;
+        }
+        .fa-tiktok { color: #00f2ea; text-shadow: 0 0 5px #00f2ea; }
+        .fa-instagram { color: #e4405f; text-shadow: 0 0 5px #e4405f; }
+        .fa-youtube { color: #ff0000; text-shadow: 0 0 5px #ff0000; }
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.6rem;
+            margin: 0.8rem 0;
+        }
+        .input-url {
+            flex: 1;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #2a5f7a;
+            padding: 0.8rem 1rem;
+            border-radius: 40px;
+            color: white;
+            font-size: 0.85rem;
+            outline: none;
+        }
+        .input-url:focus {
+            border-color: #7ab3ff;
+        }
+        .paste-btn {
+            background: #1e3a5f;
+            border: 1px solid #7ab3ff;
+            padding: 0.8rem 1.2rem;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: bold;
+        }
+        .paste-btn:hover {
+            background: #2a5f8a;
+        }
+
+        .download-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #1e3a5f, #0f2a3f);
+            border: none;
+            padding: 0.7rem;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 0.5rem;
+        }
+        .download-btn:hover {
+            background: linear-gradient(135deg, #2a5f8a, #1a3f5a);
+            transform: scale(1.02);
+        }
+
+        .result-area {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background: rgba(0,0,0,0.6);
+            border-radius: 16px;
+            font-size: 0.75rem;
+            display: none;
+        }
+        .result-area.show {
+            display: block;
+        }
+        .loading {
+            text-align: center;
+            color: #7ab3ff;
+        }
+
+        .history-section {
+            margin-top: 2.5rem;
+            background: rgba(12, 20, 28, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 24px;
+            padding: 1.2rem;
+            border: 1px solid rgba(90,160,255,0.3);
+        }
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(90,160,255,0.3);
+            padding-bottom: 0.5rem;
+        }
+        .history-header h3 {
+            font-size: 1rem;
+            color: #7ab3ff;
+        }
+        .clear-history {
+            background: none;
+            border: none;
+            color: #ff8888;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .history-item {
+            background: rgba(0,0,0,0.5);
+            padding: 0.5rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .history-link {
+            color: #aaccff;
+            text-decoration: none;
+            word-break: break-all;
+            flex: 1;
+        }
+        .history-link:hover {
+            color: #7ab3ff;
+        }
+        .history-badge {
+            background: #1e3a5f;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.6rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            font-size: 0.7rem;
+            color: #ffffff;
+            text-shadow: 0 0 2px black;
+        }
+
+        @media (max-width: 750px) {
+            .main-title { font-size: 2rem; white-space: normal; border-right: none; animation: none; }
+            .input-group { flex-wrap: wrap; }
+            .paste-btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- FALLBACK GRADIEN -->
+<div class="fallback-bg"></div>
+
+<!-- VIDEO BACKGROUND - JELAS -->
+<video autoplay muted loop id="bgVideo">
+    <source src="https://files.catbox.moe/wt1waz.mp4" type="video/mp4">
+</video>
+<div class="overlay"></div>
+
+<div class="container">
+    <div class="header-section">
+        <div class="main-title">WEBSITE DOWNLOAD VIDEO/MP3</div>
+        <div class="sub-title">web installer digital by athaXzmz</div>
+    </div>
+
+    <div class="platform-grid">
+        <!-- TikTok -->
+        <div class="platform-card">
+            <div class="card-header">
+                <i class="fab fa-tiktok"></i>
+                <h2>TikTok</h2>
+            </div>
+            <div class="input-group">
+                <input type="text" class="input-url" id="tiktokUrl" placeholder="Tempel tautan video di sini">
+                <button class="paste-btn" onclick="pasteToInput('tiktokUrl')"><i class="fas fa-paste"></i> Tempel</button>
+            </div>
+            <button class="download-btn" onclick="downloadTikTok()"><i class="fas fa-download"></i> Download</button>
+            <div id="tiktokResult" class="result-area"></div>
+        </div>
+
+        <!-- Instagram -->
+        <div class="platform-card">
+            <div class="card-header">
+                <i class="fab fa-instagram"></i>
+                <h2>Instagram</h2>
+            </div>
+            <div class="input-group">
+                <input type="text" class="input-url" id="igUrl" placeholder="Tempel tautan video di sini">
+                <button class="paste-btn" onclick="pasteToInput('igUrl')"><i class="fas fa-paste"></i> Tempel</button>
+            </div>
+            <button class="download-btn" onclick="downloadIG()"><i class="fas fa-download"></i> Download</button>
+            <div id="igResult" class="result-area"></div>
+        </div>
+
+        <!-- YouTube -->
+        <div class="platform-card">
+            <div class="card-header">
+                <i class="fab fa-youtube"></i>
+                <h2>YouTube</h2>
+            </div>
+            <div class="input-group">
+                <input type="text" class="input-url" id="ytUrl" placeholder="Tempel tautan video di sini">
+                <button class="paste-btn" onclick="pasteToInput('ytUrl')"><i class="fas fa-paste"></i> Tempel</button>
+            </div>
+            <button class="download-btn" onclick="downloadYT()"><i class="fas fa-download"></i> Download</button>
+            <div id="ytResult" class="result-area"></div>
+        </div>
+    </div>
+
+    <!-- RIWAYAT DOWNLOAD -->
+    <div class="history-section">
+        <div class="history-header">
+            <h3><i class="fas fa-history"></i> Riwayat Download</h3>
+            <button class="clear-history" onclick="clearHistory()">Hapus semua</button>
+        </div>
+        <div class="history-list" id="historyList">
+            <div style="text-align:center; color:#aaccff; padding:0.5rem;">Belum ada riwayat</div>
+        </div>
+    </div>
+
+    <footer>
+        <i class="fas fa-shield-alt"></i> Tools digital • Download untuk konten pribadi<br>
+        Support: TikTok, Instagram, YouTube • Made by athaXzmz
+    </footer>
+</div>
+
+<script>
+    let downloadHistory = JSON.parse(localStorage.getItem('athabot_history')) || [];
+
+    function saveHistory(platform, url, title = '') {
+        const newItem = {
+            id: Date.now(),
+            platform: platform,
+            url: url,
+            title: title || url.substring(0, 40) + (url.length > 40 ? '...' : ''),
+            date: new Date().toLocaleTimeString()
+        };
+        downloadHistory.unshift(newItem);
+        if (downloadHistory.length > 10) downloadHistory.pop();
+        localStorage.setItem('athabot_history', JSON.stringify(downloadHistory));
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const container = document.getElementById('historyList');
+        if (!downloadHistory.length) {
+            container.innerHTML = '<div style="text-align:center; color:#aaccff; padding:0.5rem;">Belum ada riwayat</div>';
+            return;
+        }
+        container.innerHTML = downloadHistory.map(item => `
+            <div class="history-item">
+                <span class="history-badge">${item.platform}</span>
+                <a href="${item.url}" class="history-link" target="_blank" title="${item.url}">${item.title}</a>
+                <span style="font-size:0.6rem; color:#aaccff;">${item.date}</span>
+            </div>
+        `).join('');
+    }
+
+    function clearHistory() {
+        downloadHistory = [];
+        localStorage.setItem('athabot_history', JSON.stringify(downloadHistory));
+        renderHistory();
+    }
+
+    async function pasteToInput(inputId) {
+        try {
+            const text = await navigator.clipboard.readText();
+            document.getElementById(inputId).value = text;
+        } catch (err) {
+            alert('Gagal tempel: izin clipboard diperlukan');
+        }
+    }
+
+    async function downloadTikTok() {
+        const url = document.getElementById('tiktokUrl').value.trim();
+        const resultDiv = document.getElementById('tiktokResult');
+        if (!url) { alert('Masukkan link TikTok dulu!'); return; }
+        resultDiv.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> Memproses...</div>';
+        resultDiv.classList.add('show');
+        try {
+            const res = await fetch(`https://tikwm.com/api/?url=${encodeURIComponent(url)}`);
+            const data = await res.json();
+            if (data.code === 0 && data.data) {
+                resultDiv.innerHTML = `
+                    <a href="${data.data.play}" class="download-btn" download style="display:block; text-align:center; background:#25D366; margin-top:5px;" target="_blank">
+                        <i class="fas fa-video"></i> Download Video (No Watermark)
+                    </a>
+                    <a href="${data.data.music}" class="download-btn" download style="display:block; text-align:center; background:#1e3a5f; margin-top:8px;" target="_blank">
+                        <i class="fas fa-music"></i> Download Audio (MP3)
+                    </a>
+                `;
+                saveHistory('TikTok', data.data.play, data.data.title);
+            } else { resultDiv.innerHTML = '<div class="loading">Gagal, cek link TikTok!</div>'; }
+        } catch (e) { resultDiv.innerHTML = '<div class="loading">Error koneksi</div>'; }
+    }
+
+    async function downloadIG() {
+        const url = document.getElementById('igUrl').value.trim();
+        const resultDiv = document.getElementById('igResult');
+        if (!url) { alert('Masukkan link Instagram dulu!'); return; }
+        resultDiv.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> Memproses...</div>';
+        resultDiv.classList.add('show');
+        try {
+            const proxy = `https://api.ryzendesu.vip/api/downloader/instagram?url=${encodeURIComponent(url)}`;
+            const res = await fetch(proxy);
+            const data = await res.json();
+            if (data.status === 200 && data.result && data.result.url) {
+                resultDiv.innerHTML = `<a href="${data.result.url}" class="download-btn" download style="display:block; text-align:center; background:#e4405f;" target="_blank"><i class="fas fa-video"></i> Download Video/Image</a>`;
+                saveHistory('Instagram', data.result.url);
+            } else { resultDiv.innerHTML = '<div class="loading">Gagal, cek link Instagram</div>'; }
+        } catch (e) { resultDiv.innerHTML = '<div class="loading">Error koneksi</div>'; }
+    }
+
+    async function downloadYT() {
+        const url = document.getElementById('ytUrl').value.trim();
+        const resultDiv = document.getElementById('ytResult');
+        if (!url) { alert('Masukkan link YouTube dulu!'); return; }
+        resultDiv.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> Memproses...</div>';
+        resultDiv.classList.add('show');
+        try {
+            const proxy = `https://api.ryzendesu.vip/api/downloader/ytmp4?url=${encodeURIComponent(url)}`;
+            const res = await fetch(proxy);
+            const data = await res.json();
+            if (data.status === 200 && data.result) {
+                resultDiv.innerHTML = `
+                    <a href="${data.result.video || data.result.url}" class="download-btn" download style="display:block; text-align:center; background:#ff0000;" target="_blank"><i class="fas fa-video"></i> Download Video (MP4)</a>
+                    <a href="${data.result.audio || data.result.audio_url}" class="download-btn" download style="display:block; text-align:center; background:#1e3a5f; margin-top:8px;" target="_blank"><i class="fas fa-music"></i> Download Audio (MP3)</a>
+                `;
+                saveHistory('YouTube', data.result.video || data.result.url, data.result.title);
+            } else { resultDiv.innerHTML = '<div class="loading">Gagal, cek link YouTube</div>'; }
+        } catch (e) { resultDiv.innerHTML = '<div class="loading">Error koneksi</div>'; }
+    }
+
+    renderHistory();
+</script>
+</body>
+</html>
